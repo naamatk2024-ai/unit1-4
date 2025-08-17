@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>קריאה וכתיבה אקדמית: תרגול יחידות 4-1</title>
+  <style>
+    :root{
+      /* צבעים בהירים ונעימים: כחול, טרוקיז, סגול ותכלת */
+      --blue: #4f8ef7;
+      --turquoise: #3fd6c6;
+      --purple: #a178f1;
+      --lightblue: #d6ecff;
+      --ink: #1d2433;
+      --muted: #6b7280;
+      --bg: linear-gradient(135deg, var(--lightblue), #f4f7ff 45%, #eef7fb 100%);
+      --card: #ffffff;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow: 0 10px 25px rgba(17, 24, 39, .08);
+      --radius: 16px;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial;
+      background: var(--bg);
+      color: var(--ink);
+      line-height:1.6;
+    }
+    .app{max-width:1100px; margin:0 auto; padding:24px;}
+    header{
+      background: conic-gradient(from 200deg at 30% 30%, var(--turquoise), var(--purple), var(--blue), var(--turquoise));
+      border-radius: var(--radius);
+      color:#fff; padding:28px; box-shadow: var(--shadow);
+      position: relative; overflow: hidden;
+    }
+    header h1{margin:0 0 6px 0; font-size: clamp(22px, 3vw, 34px);}
+    header p{margin:0; opacity:.95}
+    .ribbon{
+      position:absolute; inset:auto -60px -60px auto; transform: rotate(-32deg);
+      background: rgba(255,255,255,.12); width: 300px; height: 160px; filter: blur(8px);
+      border-radius: 18px;
+    }
+    .status{margin-top:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .board{margin:18px 0 0; display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+    .slot{width:48px; height:56px; border-radius:10px; background:#ffffff22; border:1px solid #ffffff66; display:grid; place-items:center; font-size:22px; font-weight:700}
+
+    .content{margin-top:22px; display:grid; gap:18px}
+    .card{background: var(--card); border: 1px solid #e5e7eb; border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px}
+    .card h2{margin:0 0 6px 0; font-size: clamp(18px, 2.3vw, 26px)} 
+    .card h3{margin:16px 0 6px 0; font-size: 18px}
+    .muted{color: var(--muted)}
+    .grid{display:grid; gap:14px}
+
+    .options{display:grid; gap:8px; margin-top:6px}
+    .opt{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid #e5e7eb; border-radius:12px; background:#fafcff}
+    .opt input{margin-top:3px}
+
+    .btns{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+    .btn{cursor:pointer; border:none; border-radius:12px; padding:10px 16px; font-weight:600; font-size:15px}
+    .btn-primary{background: linear-gradient(135deg, var(--turquoise), var(--purple)); color:#fff}
+    .btn-quiet{background:#f1f5f9; color:#0f172a}
+    .btn[disabled]{opacity:.6; cursor:not-allowed}
+
+    .notice{margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid #e5e7eb; background:#f8fafc}
+    .notice.ok{border-color:#bbf7d0; background:#f0fdf4}
+    .notice.bad{border-color:#fecaca; background:#fef2f2}
+
+    .progress{height:10px; background:#e5e7eb; border-radius:999px; overflow:hidden}
+    .bar{height:100%; width:0; background: linear-gradient(90deg, var(--blue), var(--turquoise)); transition:width .4s ease}
+
+    .room{display:none}
+    .room.active{display:block}
+
+    .kicker{font-size:14px; color:var(--muted)}
+
+    /* פסקה בחדר 2 עם סימון משפט מפתח */
+    .paragraph{padding:12px; background:#f9fbff; border:1px solid #e5e7eb; border-radius:12px; max-height:220px; overflow:auto}
+    .sentence{cursor:pointer; padding:2px 4px; border-radius:8px}
+    .sentence:hover{background:#e9f7ff}
+    .sentence.selected{outline: 2px solid var(--turquoise); background:#d7fbf7}
+
+    /* טוסט למספרים */
+    .toast{position: fixed; inset:auto 20px 20px auto; background:#0ea5e9; color:white; padding:12px 14px; border-radius:12px; box-shadow: var(--shadow); opacity:0; transform: translateY(10px); transition: all .35s ease}
+    .toast.show{opacity:1; transform: translateY(0)}
+
+    /* מגרש כדורגל בסוף המשחק */
+    #stadium{display:none; margin-top:18px}
+    .field-wrap{position:relative; background: #7ad77a; border-radius:22px; border:6px solid #4caf50; overflow:hidden; height:360px; box-shadow: var(--shadow)}
+    .field{position:absolute; inset:0; background:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.08) 0 1px, transparent 1px) 0 0 / 60px 60px;
+    }
+    .midline{position:absolute; inset:0; display:flex; align-items:center; justify-content:center}
+    .midline:before{content:""; position:absolute; left:50%; transform:translateX(-50%); width:4px; height:100%; background:#ffffff88}
+    .circle{width:120px; height:120px; border:4px solid #ffffffaa; border-radius:999px}
+    .goal{position:absolute; top:50%; width:36px; height:140px; border:4px solid #fff; transform:translateY(-50%); background:#ffffff22}
+    .goal.left{left:8px}
+    .goal.right{right:8px}
+    .ball{position:absolute; width:22px; height:22px; border-radius:999px; background: radial-gradient(circle at 30% 30%, #fff, #ddd); border:2px solid #fff; box-shadow: 0 6px 12px rgba(0,0,0,.2)}
+    canvas#fireworks{position:absolute; inset:0; pointer-events:none}
+
+    .final{background: linear-gradient(135deg, #f0fdf4, #ecfeff); border:1px solid #dcfce7; padding:18px; border-radius:16px; margin-top:12px}
+
+    /* קלט קוד בחדר 5 */
+    .code-input{display:flex; gap:10px; align-items:center}
+    .code-input input{font-size:22px; text-align:center; width:120px; padding:10px; border-radius:12px; border:1px solid #cbd5e1}
+    .ltr{direction:ltr}
+
+    .tag{display:none}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>קריאה וכתיבה אקדמית: תרגול יחידות 4-1</h1>
+      <p>משחק חדר בריחה אינטראקטיבי</p>
+      <div class="status">
+        <div class="board" aria-label="מספרים שנאספו">
+          <span class="kicker" style="color:#fff">המספרים שנאספו</span>
+          <div class="slot" id="d1">—</div>
+          <div class="slot" id="d2">—</div>
+          <div class="slot" id="d3">—</div>
+          <div class="slot" id="d4">—</div>
+        </div>
+      </div>
+      <div class="ribbon"></div>
+    </header>
+
+    <div class="content">
+      <!-- מסך פתיחה -->
+      <section class="card room active" id="room0">
+        <h2>ברוכות וברוכים הבאים לחדר הבריחה</h2>
+        <div class="notice">
+          <p>פתרו את החידות כדי לברוח מהחדר ולהוכיח את הידע שלכם.ן! שימו לב</p>
+          <p>השאלות מבוססות על חומרים במקראת הקורס. ודאו שהיא לידכם.ן לאורך כל המשחק.</p>
+        </div>
+        <div class="progress" aria-hidden="true"><div class="bar" id="prog" style="width:0%"></div></div>
+        <div class="btns">
+          <button class="btn btn-primary" onclick="goRoom(1)">התחלנה.ו</button>
+        </div>
+      </section>
+
+      <!-- חדר 1 -->
+      <section class="card room" id="room1">
+        <h2>חדר 1: קריאה מקדימה</h2>
+        <p class="muted">סיימו את שלוש השאלות וקבלו את המספר הראשון לפיצוח קוד המנעול</p>
+        <p>ערכו קריאה מקדימה לראש הפרק "המקרה הישראלי: לאומיות ואתניות" עמודים 42 עד 50 במקראה</p>
+
+        <div class="grid">
+          <div class="q card" style="padding:16px">
+            <h3>שאלה 1</h3>
+            <p>מה הנושא העיקרי של עמודים אלו</p>
+            <div class="options">
+              <label class="opt"><input type="radio" name="q1_1" value="1"> תולדות נבחרת ישראל בכדורגל</label>
+              <label class="opt"><input type="radio" name="q1_1" value="2"> השפעת ברית המועצות על הספורט הישראלי</label>
+              <label class="opt"><input type="radio" name="q1_1" value="3"> ביטויים של לאומיות וספורט בכדורגל הישראלי</label>
+              <label class="opt"><input type="radio" name="q1_1" value="4"> פיתוח ענפי ספורט אחרים בישראל</label>
+            </div>
+            <div class="notice muted" id="fb1_1">סמנו תשובה אחת</div>
+          </div>
+
+          <div class="q card" style="padding:16px">
+            <h3>שאלה 2</h3>
+            <p>מהו המבנה הלוגי על פיו מסודרים תתי הפרקים בעמודים 43 עד 44</p>
+            <div class="options">
+              <label class="opt"><input type="radio" name="q1_2" value="1"> היבטים</label>
+              <label class="opt"><input type="radio" name="q1_2" value="2"> רצף</label>
+              <label class="opt"><input type="radio" name="q1_2" value="3"> סיבה ותוצאה</label>
+              <label class="opt"><input type="radio" name="q1_2" value="4"> השוואה</label>
+            </div>
+            <div class="notice muted" id="fb1_2">סמנו תשובה אחת</div>
+          </div>
+
+          <div class="q card" style="padding:16px">
+            <h3>שאלה 3</h3>
+            <p>באילו עמודים נמצאות הפסקאות אותן כדאי לקרוא בצורה מעמיקה כדי להבין את סוגיית הביטויים האתניים בכדורגל הישראלי</p>
+            <div class="options">
+              <label class="opt"><input type="radio" name="q1_3" value="1"> עמודים 47 עד 50</label>
+              <label class="opt"><input type="radio" name="q1_3" value="2"> עמודים 60 עד 62</label>
+              <label class="opt"><input type="radio" name="q1_3" value="3"> עמוד 15</label>
+              <label class="opt"><input type="radio" name="q1_3" value="4"> עמוד 66</label>
+            </div>
+            <div class="notice muted" id="fb1_3">סמנו תשובה אחת</div>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="btn btn-quiet" onclick="goRoom(0)">חזרה</button>
+          <button class="btn btn-primary" onclick="checkRoom1()">בדקו תשובות</button>
+        </div>
+        <div class="notice" id="r1msg" style="display:none"></div>
+      </section>
+
+      <!-- חדר 2 -->
+      <section class="card room" id="room2">
+        <h2>חדר 2: קריאה מעמיקה</h2>
+        <p class="muted">קראו את הפסקה הבאה וסמנו את משפט המפתח שלה</p>
+        <div class="paragraph" id="para">
+          <span class="sentence" data-id="1">רק לקראת אמצע שנות החמישים, כאשר הכדורגל, יותר מכל ענף אחר, התפשט לכל מקום בישראל (בפברואר, 2002) ויותר ויותר מזרחים הצטרפו לענף ספורט זה, השתנה ההרכב הדרגתי האתני שלו.</span>
+          <span class="sentence" data-id="2"> כך, נבחרת ישראל שיצאה לשחק בארצות הברית בספטמבר 1948 כללה את השחקנים בנדרסקי, סלומון, פלמן, וייס, פוקס, צימרמן, בגידבור, שפיגל, מרימוביץ, ורמש, ניברגור, שניאור, (יצחק) רוזנבאום, זרוין, שוולב, גלזר, מליקה.</span>
+          <span class="sentence" data-id="3"> על פי שמות המשפחה אפשר להניח כי כולם היו אשכנזים.</span>
+          <span class="sentence" data-id="4"> גם הנבחרת ששיחקה נגד ברית המועצות בשנת 1956 הורכבה, כפי שנראה, מאשכנזים על פי שמותיהם: חודורוב, מנניה, קרמר, חלדי, שניאור, רבינוביץ, קופמן, סטלמך, גלזר, רוזנבוים ומרימוביץ.</span>
+          <span class="sentence" data-id="5"> כמה שנים מאוחר יותר כבר אפשר היה להבחין בשינוי בשמות של שחקנים המעידים כי מוצאם הוא מבני עדות המזרח.</span>
+          <span class="sentence" data-id="6"> יתרה מזו, עם התרחבותו של הכדורגל לפריפריה, נתמלאו שורות הקבוצות בליגות השונות בשחקנים בני עדות המזרח וגם השתנתה הפרופורציה והאחרונים נעשו לרוב בקרב שחקני ליגות הכדורגל בישראל.</span>
+        </div>
+
+        <div class="card" style="padding:16px; margin-top:12px">
+          <h3>סמנו את משפט המפתח</h3>
+          <p class="muted">לחיצה על המשפט הנבחר מסמנת אותו</p>
+          <div id="keySel" class="notice muted">לא נבחר משפט</div>
+        </div>
+
+        <div class="card" style="padding:16px; margin-top:12px">
+          <h3>מהו טיב הקשר שבין משפט המפתח לשאר המשפטים בפסקה</h3>
+          <div class="options">
+            <label class="opt"><input type="radio" name="q2_rel" value="1"> סיבה ותוצאה</label>
+            <label class="opt"><input type="radio" name="q2_rel" value="2"> פירוט</label>
+            <label class="opt"><input type="radio" name="q2_rel" value="3"> טענה וביסוס</label>
+            <label class="opt"><input type="radio" name="q2_rel" value="4"> הנגדה</label>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="btn btn-quiet" onclick="goRoom(1)">חזרה</button>
+          <button class="btn btn-primary" onclick="checkRoom2()">בדקו תשובות</button>
+        </div>
+        <div class="notice" id="r2msg" style="display:none"></div>
+      </section>
+
+      <!-- חדר 3 -->
+      <section class="card room" id="room3">
+        <h2>חדר 3: ניתוח שאלות</h2>
+        <p class="muted">שאלה במבחן</p>
+        <div class="notice">
+          כיצד התבטאו היחסים האתניים בישראל מאז 1948 בספורט הישראלי
+        </div>
+
+        <div class="q card" style="padding:16px">
+          <h3>משימה מהו תחום הידע</h3>
+          <div class="options">
+            <label class="opt"><input type="radio" name="q3_1" value="1"> אתניות ולאומיות</label>
+            <label class="opt"><input type="radio" name="q3_1" value="2"> ספורט וחברה</label>
+            <label class="opt"><input type="radio" name="q3_1" value="3"> היחסים האתניים בישראל מאז 1948</label>
+          </div>
+        </div>
+
+        <div class="q card" style="padding:16px">
+          <h3>משימה מהו מוקד השאלה</h3>
+          <div class="options">
+            <label class="opt"><input type="radio" name="q3_2" value="1"> מאז 1948</label>
+            <label class="opt"><input type="radio" name="q3_2" value="2"> יחסים אתנים בספורט</label>
+            <label class="opt"><input type="radio" name="q3_2" value="3"> התבטאו... בספורט הישראלי</label>
+          </div>
+        </div>
+
+        <div class="q card" style="padding:16px">
+          <h3>מילת שאלה</h3>
+          <div class="options">
+            <label class="opt"><input type="radio" name="q3_3" value="1"> מי</label>
+            <label class="opt"><input type="radio" name="q3_3" value="2"> כיצד</label>
+            <label class="opt"><input type="radio" name="q3_3" value="3"> מדוע</label>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="btn btn-quiet" onclick="goRoom(2)">חזרה</button>
+          <button class="btn btn-primary" onclick="checkRoom3()">בדקו תשובות</button>
+        </div>
+        <div class="notice" id="r3msg" style="display:none"></div>
+      </section>
+
+      <!-- חדר 4 -->
+      <section class="card room" id="room4">
+        <h2>חדר 4: כתיבת התשובה</h2>
+        <div class="notice">
+          טרם נמשיך במשימה קראו את הפסקה הבאה הלקוחה מהמאמר "כל העם עומד מאחוריה" עמוד 62 במקראה
+        </div>
+        <div class="paragraph" style="margin-top:10px">
+          הינה רשימת השחקנים של נבחרת ישראל ששיחקו באצטדיון המכביה ב־18 בספטמבר 1949: חודורוב, שניאור, פלמן, פוקס, גמבש, סטודניסקי, מרימוביץ, גלזר, ניברגר וארון. כולם ממועדוניות הוותיקים, אשכנזים, שחקני המועדונים הבכירים אז בישראל, ממרכז הארץ. לא היה בכך שום דבר חריג. הכדורגל הישראלי התבסס על המועדונים הוותיקים בישראל. השחקנים, מנהלי המועדונים והאנשים שניהנו ממרכזי הספורט הפועל, מכבי ובית"ר ובהתאחדות לכדורגל היו עשויים מעור אחד. מה שהיה אז.
+        </div>
+
+        <div class="card" style="padding:16px; margin-top:12px">
+          <h3>משימה</h3>
+          <p>כעת כתבו במחברות שלכן.ם תשובה לשאלה</p>
+          <p><strong>כיצד התבטאו היחסים האתניים בישראל מאז 1948 בספורט הישראלי</strong></p>
+          <ul>
+            <li>על התשובה לפתח את המתווה אותו כתבתן.ם</li>
+            <li>יש לכתוב תשובה באורך שתי פסקאות. לפחות פסקה אחת מציגה מידע משני מקורות במקראה עמודים מפרק 4 עמודים 47 עד 50 והפסקה מן המאמר בעמוד 62</li>
+            <li>יש לשמור על כללי הכתיבה האקדמית. כתיבת פסקאות מלאות ולכידות, כתיבת פרפרזה, שימוש מתאים במילות קישור, שימוש תקין בסימני פיסוק והפניות כנדרש</li>
+          </ul>
+          <div class="notice warning">לא כותבים את התשובה במשחק. לאחר הכתיבה הראו למורה. המורה תמסור לכן.ם את המספר הבא</div>
+        </div>
+
+        <div class="btns">
+          <button class="btn btn-quiet" onclick="goRoom(3)">חזרה</button>
+          <button class="btn btn-primary" onclick="confirmTeacherCode()">סיימתי וקיבלתי קוד מהמורה</button>
+        </div>
+        <div class="notice" id="r4msg" style="display:none"></div>
+      </section>
+
+      <!-- חדר 5 -->
+      <section class="card room" id="room5">
+        <h2>חדר 5: פתיחת הקוד</h2>
+        <p>הקישו את הקוד לפי סדר המספרים שקיבלתן.ם משמאל לימין</p>
+        <div class="code-input">
+          <input id="finalCode" class="ltr" maxlength="4" placeholder="____" aria-label="קוד בן ארבע ספרות" />
+          <button class="btn btn-primary" onclick="checkFinalCode()">פתחו את המנעול</button>
+        </div>
+        <div class="notice" id="r5msg" style="display:none"></div>
+
+        <div id="stadium">
+          <div class="final">
+            <h3>כל הכבוד הצלחתן.ם לברוח מהחדר ולהוכיח את הידע שלכן.ם</h3>
+          </div>
+          <div class="field-wrap" aria-label="מגרש כדורגל">
+            <div class="field"></div>
+            <div class="midline"><div class="circle"></div></div>
+            <div class="goal left" aria-hidden="true"></div>
+            <div class="goal right" aria-hidden="true"></div>
+            <div class="ball" id="ball" style="left:20px; top:50%"></div>
+            <canvas id="fireworks"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const state = { current: 0, digits: [null,null,null,null], selectedSentence: null };
+    const rooms = [0,1,2,3,4,5].map(n => document.getElementById('room'+n));
+    const prog = document.getElementById('prog');
+
+    function setProgress(){ const pct = (Math.min(state.current,5) / 5) * 100; prog.style.width = pct + '%'; }
+    function goRoom(n){ state.current = n; rooms.forEach(r => r.classList.remove('active')); document.getElementById('room'+n).classList.add('active'); setProgress(); }
+    function setDigit(idx, val){ state.digits[idx] = val; document.getElementById('d'+(idx+1)).textContent = val; showToast('אספתן.ם את המספר: '+val); }
+    function showMsg(id, ok, text){ const el = document.getElementById(id); el.style.display='block'; el.className = 'notice ' + (ok ? 'ok' : 'bad'); el.textContent = text; }
+    function showToast(text){ const t = document.getElementById('toast'); t.textContent = text; t.classList.add('show'); setTimeout(()=> t.classList.remove('show'), 2200); }
+
+    function checkRoom1(){
+      const a1 = document.querySelector('input[name="q1_1"]:checked');
+      const a2 = document.querySelector('input[name="q1_2"]:checked');
+      const a3 = document.querySelector('input[name="q1_3"]:checked');
+      if(!a1){showMsg('fb1_1', false, 'בחרו תשובה'); return}
+      if(!a2){showMsg('fb1_2', false, 'בחרו תשובה'); return}
+      if(!a3){showMsg('fb1_3', false, 'בחרו תשובה'); return}
+      const ok = (a1.value==='3' && a2.value==='2' && a3.value==='1');
+      if(ok){ showMsg('r1msg', true, 'נכון. המספר הראשון הוא 5. זכרו אותו'); setDigit(0,'5'); setTimeout(()=> goRoom(2), 900); }
+      else{ showMsg('r1msg', false, 'יש טעות בתשובות. נסו שוב'); }
+    }
+
+    // חדר 2
+    const sentences = document.querySelectorAll('#para .sentence');
+    sentences.forEach(s => { s.addEventListener('click', ()=>{ sentences.forEach(x => x.classList.remove('selected')); s.classList.add('selected'); state.selectedSentence = s.dataset.id; document.getElementById('keySel').textContent = 'נבחר משפט מספר ' + s.dataset.id; }) })
+    function checkRoom2(){
+      const rel = document.querySelector('input[name="q2_rel"]:checked');
+      if(!state.selectedSentence){ showMsg('r2msg', false, 'יש לסמן משפט מפתח מתוך הפסקה'); return }
+      if(!rel){ showMsg('r2msg', false, 'יש לבחור את טיב הקשר'); return }
+      const ok = (state.selectedSentence==='1' && rel.value==='3');
+      if(ok){ showMsg('r2msg', true, 'נכון. המספר השני הוא 3'); setDigit(1,'3'); setTimeout(()=> goRoom(3), 900); }
+      else{ showMsg('r2msg', false, 'יש טעות. חזרו ובדקו את המשפט ואת הקשר'); }
+    }
+
+    // חדר 3
+    function checkRoom3(){
+      const t1 = document.querySelector('input[name="q3_1"]:checked');
+      const t2 = document.querySelector('input[name="q3_2"]:checked');
+      const t3 = document.querySelector('input[name="q3_3"]:checked');
+      if(!t1 || !t2 || !t3){ showMsg('r3msg', false, 'יש להשלים שלוש המשימות'); return }
+      const ok = (t1.value==='3' && t2.value==='3' && t3.value==='2');
+      if(ok){ showMsg('r3msg', true, 'נכון. המספר השלישי הוא 0'); setDigit(2,'0'); setTimeout(()=> goRoom(4), 900); }
+      else{ showMsg('r3msg', false, 'יש טעות בבחירה. נסו שוב'); }
+    }
+
+    // חדר 4
+    function confirmTeacherCode(){ setDigit(3,'8'); showMsg('r4msg', true, 'הקוד מהמורה התקבל. אפשר להמשיך לשלב האחרון'); setTimeout(()=> goRoom(5), 900); }
+
+    // חדר 5
+    function checkFinalCode(){
+      const v = (document.getElementById('finalCode').value || '').trim();
+      if(v !== '5308'){ showMsg('r5msg', false, 'קוד שגוי. ודאו שהסדר משמאל לימין והמספרים מדויקים'); return }
+      showMsg('r5msg', true, 'נפתח. כל הכבוד הצלחתן.ם לברוח מהחדר ולהוכיח את הידע שלכן.ם');
+      document.getElementById('stadium').style.display = 'block';
+      startStadium();
+    }
+
+    function startStadium(){ animateBall(); startFireworks(); }
+    function animateBall(){
+      const ball = document.getElementById('ball'); const wrap = document.querySelector('.field-wrap');
+      let x = 20, y = wrap.clientHeight/2, vx = 3.2, vy = 1.2;
+      function step(){ const w = wrap.clientWidth, h = wrap.clientHeight; x += vx; y += vy; if(y < 20 || y > h-20) vy *= -1; if(x < 20){ vx = Math.abs(vx); kickFx(x,y) } if(x > w-40){ vx = -Math.abs(vx); kickFx(x,y) } ball.style.left = x + 'px'; ball.style.top = y + 'px'; requestAnimationFrame(step); }
+      step();
+    }
+    function startFireworks(){
+      const canvas = document.getElementById('fireworks'); const ctx = canvas.getContext('2d'); const wrap = document.querySelector('.field-wrap');
+      let W, H; function resize(){ W = canvas.width = wrap.clientWidth; H = canvas.height = wrap.clientHeight } resize(); window.addEventListener('resize', resize);
+      const particles = [];
+      function spawn(x,y){ const count = 60; for(let i=0;i<count;i++){ const angle = Math.random() * Math.PI * 2; const speed = 2 + Math.random()*3.5; particles.push({x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, life: 60+Math.random()*20}); } }
+      function loop(){ ctx.clearRect(0,0,W,H); for(let i=particles.length-1;i>=0;i--){ const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.life -= 1; const a = Math.max(p.life/80, 0); ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2); const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 6); grad.addColorStop(0, `rgba(79,142,247,${a})`); grad.addColorStop(0.6, `rgba(161,120,241,${a*0.8})`); grad.addColorStop(1, `rgba(63,214,198,0)`); ctx.fillStyle = grad; ctx.fill(); if(p.life <= 0 || p.x<0 || p.x>W || p.y>H) particles.splice(i,1); } requestAnimationFrame(loop); }
+      loop(); setInterval(()=>{ const x = 60 + Math.random()*(W-120); const y = 80 + Math.random()*(H*0.4); spawn(x,y); }, 800);
+    }
+    function kickFx(x,y){ const canvas = document.getElementById('fireworks'); const evt = new Event('customFire'); canvas.dispatchEvent(evt); }
+    setProgress();
+  </script>
+</body>
+</html>
